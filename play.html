@@ -9,9 +9,15 @@
 body{margin:0;font-family:system-ui,sans-serif;background:#fff}
 #h5p{max-width:960px;margin:0 auto}
 #msg{padding:24px;color:#555;text-align:center}
+#sayw{text-align:center;padding:10px 0 2px}
+#say{font-size:22px;font-weight:700;border:0;border-radius:999px;padding:12px 26px;background:#ffcf33;color:#1b2a4a;cursor:pointer;box-shadow:0 4px 0 #d9a400}
+#say:active{transform:translateY(3px);box-shadow:0 1px 0 #d9a400}
+#say.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
 </style>
 </head>
 <body>
+<div id="sayw" hidden><button id="say" type="button">🔊 Nghe câu hỏi</button></div>
 <div id="h5p"></div>
 <div id="msg"></div>
 <script>
@@ -24,6 +30,29 @@ function msg(t){ document.getElementById('msg').textContent = t; }
 function send(score, max){
   try { window.parent.postMessage({ h5p: 1, b: b, score: score, max: max }, '*'); } catch (e) {}
 }
+/* Nút loa: đọc câu hỏi bằng giọng tiếng Anh có sẵn trong máy (cho bé chưa biết đọc) */
+function say(t){
+  if (!window.speechSynthesis || !t) return;
+  speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(t), vs = speechSynthesis.getVoices();
+  u.lang = 'en-US'; u.rate = 0.85;
+  var v = vs.find(function(x){ return /^en[-_]US/i.test(x.lang); }) || vs.find(function(x){ return /^en/i.test(x.lang); });
+  if (v) u.voice = v;
+  var btn = document.getElementById('say');
+  u.onstart = function(){ btn.classList.add('on'); };
+  u.onend = u.onerror = function(){ btn.classList.remove('on'); };
+  speechSynthesis.speak(u);
+}
+if (b && window.speechSynthesis) fetch(new URL('bai/' + b + '/content/content.json', location.href).href)
+  .then(function(r){ return r.json(); })
+  .then(function(c){
+    var d = document.createElement('div'); d.innerHTML = c.speak || c.question || c.text || c.taskDescription || '';
+    var q = d.textContent.trim();
+    if (!q) return;
+    document.getElementById('sayw').hidden = false;
+    document.getElementById('say').onclick = function(){ say(q); };
+    say(q); /* thử tự đọc khi mở bài; một số máy chỉ cho đọc sau khi bé bấm nút */
+  }).catch(function(){});
 if (!b) msg('Thiếu tên bài (?b=...)');
 else new H5PStandalone.H5P(document.getElementById('h5p'), {
   id: b,
