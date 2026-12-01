@@ -31,6 +31,7 @@ else new H5PStandalone.H5P(document.getElementById('h5p'), {
   librariesPath: new URL('libs', location.href).href,
   frameJs: CDN + 'frame.bundle.js',
   frameCss: CDN + 'styles/h5p.css',
+  customCss: new URL('style.css', location.href).href,
   frame: false, copyright: false, export: false, embed: false, icon: false, fullScreen: true
 }).then(function(){
   H5P.externalDispatcher.on('xAPI', function(ev){

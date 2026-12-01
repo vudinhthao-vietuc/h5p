@@ -1,0 +1,6 @@
+/* Ảnh trong bài không cao quá nửa màn hình */
+.h5p-question-image-wrap img, .h5p-question-image img, .h5p-image img {
+  max-height: 45vh !important; width: auto !important; max-width: 100% !important;
+  display: block; margin: 0 auto;
+}
+.h5p-question-image-wrap, .h5p-question-image { text-align: center; }
