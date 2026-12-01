@@ -27,8 +27,8 @@ function send(score, max){
 if (!b) msg('Thiếu tên bài (?b=...)');
 else new H5PStandalone.H5P(document.getElementById('h5p'), {
   id: b,
-  h5pJsonPath: 'bai/' + b,
-  librariesPath: 'libs',
+  h5pJsonPath: new URL('bai/' + b, location.href).href,
+  librariesPath: new URL('libs', location.href).href,
   frameJs: CDN + 'frame.bundle.js',
   frameCss: CDN + 'styles/h5p.css',
   frame: false, copyright: false, export: false, embed: false, icon: false, fullScreen: true
