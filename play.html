@@ -31,14 +31,28 @@ function send(score, max){
   try { window.parent.postMessage({ h5p: 1, b: b, score: score, max: max }, '*'); } catch (e) {}
 }
 /* Nút loa: đọc câu hỏi bằng giọng tiếng Anh có sẵn trong máy (cho bé chưa biết đọc) */
+/* Giọng Gemini thu sẵn: bai/<bài>/speak.json = { "câu hỏi": "audio/q1.wav" }. Không có thì dùng giọng máy */
+var VOICE = {}, aud = null;
+if (b) fetch(new URL('bai/' + b + '/speak.json', location.href).href, { cache: 'no-cache' })
+  .then(function(r){ return r.ok ? r.json() : {}; }).then(function(j){ VOICE = j || {}; }).catch(function(){});
 function say(t){
-  if (!window.speechSynthesis || !t) return;
+  if (!t) return;
+  var btn = document.getElementById('say');
+  if (VOICE[t]) {
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    if (aud) aud.pause();
+    aud = new Audio(new URL('bai/' + b + '/' + VOICE[t], location.href).href);
+    aud.onplay = function(){ btn.classList.add('on'); };
+    aud.onended = aud.onpause = function(){ btn.classList.remove('on'); };
+    var p = aud.play(); if (p && p.catch) p.catch(function(){ btn.classList.remove('on'); });
+    return;
+  }
+  if (!window.speechSynthesis) return;
   speechSynthesis.cancel();
   var u = new SpeechSynthesisUtterance(t), vs = speechSynthesis.getVoices();
   u.lang = 'en-US'; u.rate = 0.85;
   var v = vs.find(function(x){ return /^en[-_]US/i.test(x.lang); }) || vs.find(function(x){ return /^en/i.test(x.lang); });
   if (v) u.voice = v;
-  var btn = document.getElementById('say');
   u.onstart = function(){ btn.classList.add('on'); };
   u.onend = u.onerror = function(){ btn.classList.remove('on'); };
   speechSynthesis.speak(u);
@@ -57,7 +71,7 @@ function curQ(){
   return '';
 }
 var lastQ = '';
-if (b && window.speechSynthesis) {
+if (b) {
   document.getElementById('say').onclick = function(){ var q = curQ() || lastQ; if (q) say(q); };
   setInterval(function(){
     var q = curQ();
