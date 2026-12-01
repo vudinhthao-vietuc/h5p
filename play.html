@@ -43,16 +43,28 @@ function say(t){
   u.onend = u.onerror = function(){ btn.classList.remove('on'); };
   speechSynthesis.speak(u);
 }
-if (b && window.speechSynthesis) fetch(new URL('bai/' + b + '/content/content.json', location.href).href)
-  .then(function(r){ return r.json(); })
-  .then(function(c){
-    var d = document.createElement('div'); d.innerHTML = c.speak || c.question || c.text || c.taskDescription || '';
-    var q = d.textContent.trim();
-    if (!q) return;
-    document.getElementById('sayw').hidden = false;
-    document.getElementById('say').onclick = function(){ say(q); };
-    say(q); /* thử tự đọc khi mở bài; một số máy chỉ cho đọc sau khi bé bấm nút */
-  }).catch(function(){});
+/* Câu hỏi đang hiện trên màn hình (bài 1 câu hoặc bộ nhiều câu) */
+function curQ(){
+  var docs = [document];
+  document.querySelectorAll('iframe').forEach(function(f){ try { docs.push(f.contentDocument); } catch (e) {} });
+  for (var i = 0; i < docs.length; i++) {
+    var els = docs[i] ? docs[i].querySelectorAll('.h5p-question-introduction') : [];
+    for (var j = 0; j < els.length; j++) {
+      var el = els[j];
+      if (el.offsetParent !== null && el.getClientRects().length) { var t = el.textContent.trim(); if (t) return t; }
+    }
+  }
+  return '';
+}
+var lastQ = '';
+if (b && window.speechSynthesis) {
+  document.getElementById('say').onclick = function(){ var q = curQ() || lastQ; if (q) say(q); };
+  setInterval(function(){
+    var q = curQ();
+    document.getElementById('sayw').hidden = !q && !lastQ;
+    if (q && q !== lastQ) { lastQ = q; say(q); } /* tự đọc khi sang câu mới; máy chặn thì bé bấm nút loa */
+  }, 600);
+}
 if (!b) msg('Thiếu tên bài (?b=...)');
 else new H5PStandalone.H5P(document.getElementById('h5p'), {
   id: b,
