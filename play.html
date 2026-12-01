@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bài H5P – Việt Úc</title>
+<script src="https://cdn.jsdelivr.net/npm/h5p-standalone@3.8.2/dist/main.bundle.js"></script>
+<style>
+body{margin:0;font-family:system-ui,sans-serif;background:#fff}
+#h5p{max-width:960px;margin:0 auto}
+#msg{padding:24px;color:#555;text-align:center}
+</style>
+</head>
+<body>
+<div id="h5p"></div>
+<div id="msg"></div>
+<script>
+/* Trang chạy bài H5P cho "Sổ tay Việt Úc".
+   Link: play.html?b=<tên thư mục bài trong /bai>
+   Khi học sinh làm xong, điểm được gửi cho webapp (trang cha) bằng postMessage. */
+var CDN = 'https://cdn.jsdelivr.net/npm/h5p-standalone@3.8.2/dist/';
+var b = (new URLSearchParams(location.search).get('b') || '').replace(/[^\w-]/g, '');
+function msg(t){ document.getElementById('msg').textContent = t; }
+function send(score, max){
+  try { window.parent.postMessage({ h5p: 1, b: b, score: score, max: max }, '*'); } catch (e) {}
+}
+if (!b) msg('Thiếu tên bài (?b=...)');
+else new H5PStandalone.H5P(document.getElementById('h5p'), {
+  id: b,
+  h5pJsonPath: 'bai/' + b,
+  librariesPath: 'libs',
+  frameJs: CDN + 'frame.bundle.js',
+  frameCss: CDN + 'styles/h5p.css',
+  frame: false, copyright: false, export: false, embed: false, icon: false, fullScreen: true
+}).then(function(){
+  H5P.externalDispatcher.on('xAPI', function(ev){
+    var st = ev.data && ev.data.statement, r = st && st.result;
+    if (!r || !r.score || typeof r.score.raw !== 'number') return;
+    var ctx = st.context && st.context.contextActivities;
+    if (ctx && ctx.parent && ctx.parent.length) return; /* chỉ lấy điểm của cả bài, bỏ điểm từng câu con */
+    send(r.score.raw, r.score.max || 0);
+  });
+}).catch(function(e){ msg('Không mở được bài: ' + (e && e.message || e)); });
+</script>
+</body>
+</html>
