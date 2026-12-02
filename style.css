@@ -4,3 +4,12 @@
   display: block; margin: 0 auto;
 }
 .h5p-question-image-wrap, .h5p-question-image { text-align: center; }
+/* Ảnh minh họa câu hỏi to, rõ cho bé */
+.h5p-question-image-wrap img, .h5p-question-image img { min-height: 30vh; object-fit: contain; }
+/* Chữ to cho bé */
+.h5p-question-introduction { font-size: 1.5em; font-weight: bold; text-align: center; }
+.h5p-multichoice .h5p-answer, .h5p-true-false-answer { font-size: 1.4em; }
+.h5p-blanks .h5p-question-content { font-size: 2em; text-align: center; }
+.h5p-blanks .h5p-input-wrapper input { width: 1.8em !important; text-align: center; font-weight: bold; }
+.h5p-dragquestion .h5p-draggable .h5p-advanced-text { font-size: 1.15em; font-weight: bold; }
+.h5p-dragquestion .h5p-dropzone .h5p-label { font-size: 1.25em; font-weight: bold; }

@@ -70,6 +70,13 @@ function curQ(){
   }
   return '';
 }
+/* Khung bài tự cao theo nội dung (một số dạng có hình không tự báo chiều cao) */
+setInterval(function(){
+  document.querySelectorAll('#h5p iframe').forEach(function(f){
+    try { var c = f.contentDocument.querySelector('.h5p-content'), h = c ? c.offsetHeight : 0;
+      if (h > 50 && Math.abs(f.offsetHeight - h) > 4) f.style.height = h + 'px'; } catch (e) {}
+  });
+}, 500);
 var lastQ = '';
 if (b) {
   document.getElementById('say').onclick = function(){ var q = curQ() || lastQ; if (q) say(q); };
